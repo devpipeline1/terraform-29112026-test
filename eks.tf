@@ -1,6 +1,6 @@
 # =========================================================
 # EKS CLUSTER
-# =========================================================
+# ========================================================
 resource "aws_eks_cluster" "application" {
   name     = var.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn
