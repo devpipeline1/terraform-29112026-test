@@ -6,10 +6,6 @@ resource "aws_eks_cluster" "application" {
   role_arn = aws_iam_role.eks_cluster.arn
   version  = var.kubernetes_version
 
-  update_config {
-    max_unavailable = 1
-  }
-
   vpc_config {
     subnet_ids = aws_subnet.private[*].id
 
@@ -34,6 +30,10 @@ resource "aws_eks_node_group" "application" {
   cluster_name    = aws_eks_cluster.application.name
   node_group_name = "application-workers"
   node_role_arn   = aws_iam_role.eks_nodes.arn
+  version = var.kubernetes_version
+  update_config {
+    max_unavailable = 1
+  }
 
   subnet_ids = aws_subnet.private[*].id
 
