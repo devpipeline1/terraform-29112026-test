@@ -6,6 +6,10 @@ resource "aws_eks_cluster" "application" {
   role_arn = aws_iam_role.eks_cluster.arn
   version  = var.kubernetes_version
 
+  update_config {
+    max_unavailable = 1
+  }
+
   vpc_config {
     subnet_ids = aws_subnet.private[*].id
 
