@@ -30,7 +30,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-
   terraform-plan:
     name: EKS Upgrade Plan
     runs-on: ubuntu-latest
@@ -47,14 +46,14 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TF_VERSION }}
-		
-	    - name: Configure AWS Credentials
-		    uses: aws-actions/configure-aws-credentials@v4
-		    with:
-		      aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-		      aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-		      aws-region: ap-south-1
-		
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
       - name: Terraform Init
         run: terraform init -lockfile=readonly
 
@@ -79,11 +78,8 @@ jobs:
   terraform-apply:
     name: EKS Upgrade Apply
     runs-on: ubuntu-latest
-
     needs: terraform-plan
-
     if: inputs.action == 'apply'
-
     environment: eks-upgrade-approval
 
     defaults:
@@ -99,12 +95,12 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
 
-	    - name: Configure AWS Credentials
-		    uses: aws-actions/configure-aws-credentials@v4
-		    with:
-		      aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-		      aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-		      aws-region: ap-south-1
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
 
       - name: Terraform Init
         run: terraform init -lockfile=readonly
@@ -128,7 +124,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "devpipeline@users.noreply.github.com"
-
           git add terraform.tfvars
           git commit -m "Update EKS Kubernetes version to ${{ inputs.kubernetes_version }}" || echo "No changes to commit"
           git push origin HEAD:main
