@@ -6,7 +6,7 @@ on:
       action:
         description: "Terraform Action"
         required: true
-        default: plan
+        default: "plan"
         type: choice
         options:
           - plan
@@ -15,6 +15,7 @@ on:
       kubernetes_version:
         description: "Target Kubernetes Version"
         required: true
+        default: "1.37"
         type: string
 
 env:
