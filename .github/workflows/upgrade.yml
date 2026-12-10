@@ -61,7 +61,7 @@ jobs:
           rm -f .terraform.lock.hcl
 
       - name: Terraform Init
-        run: terraform init -lockfile=readonly
+        run: terraform init
 
       - name: Terraform Validate
         run: terraform validate
@@ -109,7 +109,7 @@ jobs:
           aws-region: ap-south-1
 
       - name: Terraform Init
-        run: terraform init -lockfile=readonly
+        run: terraform init
 
       - name: Download Terraform Plan
         uses: actions/download-artifact@v4
