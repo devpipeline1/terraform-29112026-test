@@ -49,7 +49,7 @@ resource "aws_eks_node_group" "application" {
 }
 resource "aws_eks_node_group" "application1" {
   cluster_name    = aws_eks_cluster.application.name
-  node_group_name = "application-workers"
+  node_group_name = "application-workers1"
   node_role_arn   = aws_iam_role.eks_nodes.arn
 
   version    = "1.37"
