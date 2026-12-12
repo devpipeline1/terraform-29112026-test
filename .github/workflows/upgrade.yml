@@ -1,3 +1,4 @@
+
 name: EKS-Version-Upgrade
 
 on:
@@ -21,10 +22,11 @@ on:
 env:
   TF_VERSION: "1.10.0"
   AWS_REGION: ap-south-1
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
 
 permissions:
   contents: write
-  id-token: write
 
 concurrency:
   group: application-eks-upgrade
@@ -32,18 +34,22 @@ concurrency:
 
 jobs:
 
+  # =====================================================
+  # JOB 1: TERRAFORM PLAN
+  # =====================================================
   terraform-plan:
     name: EKS Upgrade Plan
     if: inputs.action == 'plan'
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: .
+    timeout-minutes: 30
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -57,34 +63,39 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Clean Terraform Cache
-        run: |
-          rm -rf .terraform
-
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Plan
+        env:
+          K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
           terraform plan \
-            -var="kubernetes_version=${{ inputs.kubernetes_version }}"
+            -input=false \
+            -var="kubernetes_version=$K8S_VERSION"
 
+
+  # =====================================================
+  # JOB 2: TERRAFORM APPLY
+  # =====================================================
   terraform-apply:
     name: EKS Upgrade Apply
     if: inputs.action == 'apply'
     runs-on: ubuntu-latest
-    environment: eks-upgrade-approval
+    timeout-minutes: 60
 
-    defaults:
-      run:
-        working-directory: .
+    environment: eks-upgrade-approval
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -98,37 +109,54 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Clean Terraform Cache
-        run: |
-          rm -rf .terraform
-
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
 
-      - name: Terraform Apply
+      # Generate and apply a fresh plan
+      - name: Terraform Plan
+        env:
+          K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
-          terraform apply -auto-approve \
-            -var="kubernetes_version=${{ inputs.kubernetes_version }}"
+          terraform plan \
+            -input=false \
+            -var="kubernetes_version=$K8S_VERSION" \
+            -out=tfplan
 
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+
+      # =================================================
+      # UPDATE TERRAFORM.TFVARS IN MAIN BRANCH
+      # =================================================
       - name: Update terraform.tfvars
+        env:
+          K8S_VERSION: ${{ inputs.kubernetes_version }}
+        run: |
+          # Sync with latest main branch
+          git fetch origin main
+          git checkout -B main origin/main
+
+          # Update Kubernetes version
+          sed -i "s/^kubernetes_version[[:space:]]*=.*/kubernetes_version = \"$K8S_VERSION\"/" terraform.tfvars
+
+          # Check that the version was updated
+          grep '^kubernetes_version' terraform.tfvars
+
+      # =================================================
+      # COMMIT AND PUSH
+      # =================================================
+      - name: Commit and Push Updated Version
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Update local main with latest remote changes
-          git fetch origin main
-          git checkout -B main origin/main
-        run: |
-          sed -i 's/^kubernetes_version[[:space:]]*=.*/kubernetes_version = "${{ inputs.kubernetes_version }}"/' terraform.tfvars
-
-      - name: Commit and Push Updated Version
-        run: |
           git add terraform.tfvars
+
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
