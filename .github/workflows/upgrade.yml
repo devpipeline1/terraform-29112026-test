@@ -63,33 +63,30 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Clean Terraform cache
       - name: Clean Terraform Cache
         run: rm -rf .terraform
 
+      # Check Terraform formatting
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      # Initialize Terraform
       - name: Terraform Init
         run: terraform init -input=false -lockfile=readonly
 
+      # Validate Terraform configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # Generate saved plan
+      # Generate Terraform plan
       - name: Terraform Plan
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
           terraform plan \
             -input=false \
-            -var="kubernetes_version=$K8S_VERSION" \
-            -out=tfplan
-
-      # Save plan for later approval and application
-      - name: Upload Terraform Plan
-        uses: actions/upload-artifact@v4
-        with:
-          name: eks-upgrade-plan
-          path: tfplan
-          if-no-files-found: error
-          retention-days: 1
+            -var="kubernetes_version=$K8S_VERSION"
 
 
   # =====================================================
@@ -123,16 +120,23 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Clean Terraform cache
       - name: Clean Terraform Cache
         run: rm -rf .terraform
 
+      # Check Terraform formatting
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      # Initialize Terraform
       - name: Terraform Init
         run: terraform init -input=false -lockfile=readonly
 
+      # Validate Terraform configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # Generate plan for the requested version
+      # Generate fresh plan for requested version
       - name: Terraform Plan
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
@@ -142,7 +146,7 @@ jobs:
             -var="kubernetes_version=$K8S_VERSION" \
             -out=tfplan
 
-      # Apply exactly the plan generated above
+      # Apply generated plan
       - name: Terraform Apply
         run: |
           terraform apply \
