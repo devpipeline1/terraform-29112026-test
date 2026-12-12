@@ -2,7 +2,7 @@ aws_region = "ap-south-1"
 
 cluster_name = "application-eks"
 
-kubernetes_version = "1.36"
+#kubernetes_version = "1.36"
 
 vpc_cidr = "10.10.0.0/16"
 
