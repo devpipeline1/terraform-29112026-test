@@ -33,7 +33,7 @@ resource "aws_eks_node_group" "application" {
   node_group_name = "application-workers"
   node_role_arn   = aws_iam_role.eks_nodes.arn
 
-  version    = var.kubernetes_version
+  version    = "1.36"
   subnet_ids = aws_subnet.private[*].id
 
   instance_types = [var.node_instance_type]
