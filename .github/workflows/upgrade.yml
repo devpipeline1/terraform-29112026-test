@@ -63,14 +63,17 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # Remove downloaded provider cache only
+      # Remove local Terraform cache
       - name: Clean Terraform Cache
         run: |
           rm -rf .terraform
 
+      # Download providers using committed lock file
       - name: Terraform Init
         run: |
-          terraform init -input=false -lockfile=readonly
+          terraform init \
+            -input=false \
+            -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
@@ -115,14 +118,17 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # Remove downloaded provider cache only
+      # Remove local Terraform cache
       - name: Clean Terraform Cache
         run: |
           rm -rf .terraform
 
+      # Download providers using committed lock file
       - name: Terraform Init
         run: |
-          terraform init -input=false -lockfile=readonly
+          terraform init \
+            -input=false \
+            -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
@@ -152,16 +158,12 @@ jobs:
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
-          # Get latest main branch
           git fetch origin main
-
-          # Switch to latest main
           git checkout -B main origin/main
 
-          # Update Kubernetes version
           sed -i "s/^kubernetes_version[[:space:]]*=.*/kubernetes_version = \"$K8S_VERSION\"/" terraform.tfvars
 
-          # Verify updated value
+          echo "Updated Kubernetes version:"
           grep '^kubernetes_version' terraform.tfvars
 
       # =================================================
