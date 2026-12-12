@@ -73,9 +73,9 @@ resource "aws_eks_addon" "vpc_cni" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 
-  depends_on = [
-    aws_eks_node_group.application
-  ]
+#  depends_on = [
+#    aws_eks_node_group.application
+#  ]
 }
 
 # ============================================================
@@ -89,9 +89,9 @@ resource "aws_eks_addon" "coredns" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 
-  depends_on = [
-    aws_eks_node_group.application
-  ]
+#  depends_on = [
+#    aws_eks_node_group.application
+#  ]
 }
 
 # ============================================================
@@ -105,9 +105,9 @@ resource "aws_eks_addon" "kube_proxy" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 
-  depends_on = [
-    aws_eks_cluster.application
-  ]
+#  depends_on = [
+#    aws_eks_cluster.application
+#  ]
 }
 
 # ============================================================
@@ -124,7 +124,7 @@ resource "aws_eks_addon" "ebs_csi" {
   resolve_conflicts_on_update = "OVERWRITE"
 
   depends_on = [
-    aws_eks_node_group.application,
+#    aws_eks_node_group.application,
     aws_iam_role_policy_attachment.ebs_csi_policy
   ]
 }
