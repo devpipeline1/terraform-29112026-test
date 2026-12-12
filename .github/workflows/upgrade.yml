@@ -57,11 +57,10 @@ jobs:
 
       - name: Clean Terraform Cache
         run: |
-          rm -rf .terraform
-          rm -f .terraform.lock.hcl
+        rm -rf .terraform
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
@@ -109,7 +108,7 @@ jobs:
           aws-region: ap-south-1
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -lockfile=readonly
 
       - name: Download Terraform Plan
         uses: actions/download-artifact@v4
@@ -118,7 +117,7 @@ jobs:
           path: .
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve
+        run: terraform apply -auto-approve tfplan
 
       - name: Update terraform.tfvars
         env:
