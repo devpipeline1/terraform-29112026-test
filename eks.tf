@@ -25,7 +25,7 @@ resource "aws_eks_cluster" "application" {
 }
 
 # =========================================================
-# EKS MANAGED NODE GROUP
+# EKS MANAGED NODE GROUP 1
 # =========================================================
 
 resource "aws_eks_node_group" "application" {
@@ -46,7 +46,28 @@ resource "aws_eks_node_group" "application" {
     min_size     = var.node_min_size
     max_size     = var.node_max_size
   }
+
+  update_config {
+    max_unavailable = 1
+  }
+
+  disk_size = var.node_volume_size
+
+  labels = {
+    workload = "application"
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.worker_node_policy,
+    aws_iam_role_policy_attachment.cni_policy,
+    aws_iam_role_policy_attachment.ecr_policy
+  ]
 }
+
+# =========================================================
+# EKS MANAGED NODE GROUP 2
+# =========================================================
+
 resource "aws_eks_node_group" "application1" {
   cluster_name    = aws_eks_cluster.application.name
   node_group_name = "application-workers1"
