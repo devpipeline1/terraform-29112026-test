@@ -30,7 +30,7 @@ resource "aws_eks_node_group" "application" {
   cluster_name    = aws_eks_cluster.application.name
   node_group_name = "application-workers"
   node_role_arn   = aws_iam_role.eks_nodes.arn
-
+  version = var.kubernetes_version
   subnet_ids = aws_subnet.private[*].id
 
   instance_types = [var.node_instance_type]
