@@ -29,4 +29,4 @@ node_min_size = 2
 
 node_max_size = 2
 
-node_volume_size = 10
+node_volume_size = 20
