@@ -118,7 +118,7 @@ jobs:
           path: .
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve tfplan
+        run: terraform apply -auto-approve
 
       - name: Update terraform.tfvars
         env:
