@@ -4,5 +4,7 @@
 *.tfstate.*
 
 *.tfplan
+tfplan
 
-crash.*log
+crash.log
+crash.*.log
