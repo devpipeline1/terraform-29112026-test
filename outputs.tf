@@ -42,9 +42,9 @@ output "cluster_security_group_id" {
   value = aws_eks_cluster.application.vpc_config[0].cluster_security_group_id
 }
 
-output "node_group_name" {
-  value = aws_eks_node_group.application.node_group_name
-}
+#output "node_group_name" {
+#  value = aws_eks_node_group.application.node_group_name
+#}
 
 output "cluster_oidc_issuer" {
   value = aws_eks_cluster.application.identity[0].oidc[0].issuer
