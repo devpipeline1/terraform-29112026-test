@@ -31,8 +31,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+
   terraform-plan:
     name: EKS Upgrade Plan
+    if: inputs.action == 'plan'
     runs-on: ubuntu-latest
 
     defaults:
@@ -53,38 +55,27 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Clean Terraform Cache
         run: |
-        rm -rf .terraform
+          rm -rf .terraform
 
       - name: Terraform Init
-        run: terraform init -lockfile=readonly
+        run: terraform init
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Plan
-        env:
-          K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
           terraform plan \
-            -var="kubernetes_version=$K8S_VERSION" \
-            -out=tfplan
-
-      - name: Upload Terraform Plan
-        uses: actions/upload-artifact@v4
-        with:
-          name: eks-upgrade-plan
-          path: tfplan
-          retention-days: 1
+            -var="kubernetes_version=${{ inputs.kubernetes_version }}"
 
   terraform-apply:
     name: EKS Upgrade Apply
-    runs-on: ubuntu-latest
-    needs: terraform-plan
     if: inputs.action == 'apply'
+    runs-on: ubuntu-latest
     environment: eks-upgrade-approval
 
     defaults:
@@ -105,30 +96,33 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Clean Terraform Cache
+        run: |
+          rm -rf .terraform
 
       - name: Terraform Init
-        run: terraform init -lockfile=readonly
+        run: terraform init
 
-      - name: Download Terraform Plan
-        uses: actions/download-artifact@v4
-        with:
-          name: eks-upgrade-plan
-          path: .
+      - name: Terraform Validate
+        run: terraform validate
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve tfplan
+        run: |
+          terraform apply -auto-approve \
+            -var="kubernetes_version=${{ inputs.kubernetes_version }}"
 
       - name: Update terraform.tfvars
-        env:
-          K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
-          sed -i "s/^kubernetes_version[[:space:]]*=.*/kubernetes_version = \"$K8S_VERSION\"/" terraform.tfvars
+          sed -i 's/^kubernetes_version[[:space:]]*=.*/kubernetes_version = "${{ inputs.kubernetes_version }}"/' terraform.tfvars
 
       - name: Commit and Push Updated Version
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "devpipeline@users.noreply.github.com"
+
           git add terraform.tfvars
           git commit -m "Update EKS Kubernetes version to ${{ inputs.kubernetes_version }}" || echo "No changes to commit"
+
           git push origin HEAD:main
