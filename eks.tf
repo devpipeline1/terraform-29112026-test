@@ -6,7 +6,7 @@
 resource "aws_eks_cluster" "application" {
   name     = var.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn
-  version  = var.kubernetes_version
+  version  = "1.37"
 
   vpc_config {
     subnet_ids = aws_subnet.private[*].id
@@ -25,15 +25,55 @@ resource "aws_eks_cluster" "application" {
 }
 
 # =========================================================
-# EKS MANAGED NODE GROUP
+# EKS MANAGED NODE GROUP 1
 # =========================================================
 
-resource "aws_eks_node_group" "application" {
+#resource "aws_eks_node_group" "application" {
+#  cluster_name    = aws_eks_cluster.application.name
+#  node_group_name = "application-workers"
+#  node_role_arn   = aws_iam_role.eks_nodes.arn
+#
+#  version    = var.kubernetes_version
+#  subnet_ids = aws_subnet.private[*].id
+#
+#  instance_types = [var.node_instance_type]
+#
+#  ami_type      = "AL2023_x86_64_STANDARD"
+#  capacity_type = "ON_DEMAND"
+
+#  scaling_config {
+#    desired_size = var.node_desired_size
+#    min_size     = var.node_min_size
+#    max_size     = var.node_max_size
+#  }
+
+#  update_config {
+#    max_unavailable = 1
+#  }
+
+#  disk_size = var.node_volume_size
+
+#  labels = {
+#    workload = "application"
+#  }
+
+#  depends_on = [
+#    aws_iam_role_policy_attachment.worker_node_policy,
+#    aws_iam_role_policy_attachment.cni_policy,
+#    aws_iam_role_policy_attachment.ecr_policy
+#  ]
+#}
+
+# =========================================================
+# EKS MANAGED NODE GROUP 2
+# =========================================================
+
+resource "aws_eks_node_group" "application1" {
   cluster_name    = aws_eks_cluster.application.name
-  node_group_name = "application-workers"
+  node_group_name = "application-workers1"
   node_role_arn   = aws_iam_role.eks_nodes.arn
 
-  version    = var.kubernetes_version
+  version    = "1.37"
   subnet_ids = aws_subnet.private[*].id
 
   instance_types = [var.node_instance_type]

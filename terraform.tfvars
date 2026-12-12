@@ -2,7 +2,7 @@ aws_region = "ap-south-1"
 
 cluster_name = "application-eks"
 
-kubernetes_version = "1.35"
+kubernetes_version = "1.36"
 
 vpc_cidr = "10.10.0.0/16"
 
@@ -23,10 +23,10 @@ private_subnet_cidrs = [
 
 node_instance_type = "t3.small"
 
-node_desired_size = 3
+node_desired_size = 2
 
-node_min_size = 3
+node_min_size = 2
 
-node_max_size = 4
+node_max_size = 2
 
 node_volume_size = 20
