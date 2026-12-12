@@ -46,7 +46,7 @@ resource "aws_eks_node_group" "application" {
     min_size     = var.node_min_size
     max_size     = var.node_max_size
   }
-
+}
   resource "aws_eks_node_group" "application1" {
   cluster_name    = aws_eks_cluster.application.name
   node_group_name = "application-workers"
