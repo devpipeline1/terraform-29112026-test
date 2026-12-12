@@ -63,8 +63,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Remove downloaded provider cache only
+      - name: Clean Terraform Cache
+        run: |
+          rm -rf .terraform
+
       - name: Terraform Init
-        run: terraform init -input=false -lockfile=readonly
+        run: |
+          terraform init -input=false -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
@@ -109,13 +115,19 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Remove downloaded provider cache only
+      - name: Clean Terraform Cache
+        run: |
+          rm -rf .terraform
+
       - name: Terraform Init
-        run: terraform init -input=false -lockfile=readonly
+        run: |
+          terraform init -input=false -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
 
-      # Generate and apply a fresh plan
+      # Generate fresh plan for requested version
       - name: Terraform Plan
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
@@ -125,8 +137,13 @@ jobs:
             -var="kubernetes_version=$K8S_VERSION" \
             -out=tfplan
 
+      # Apply generated plan
       - name: Terraform Apply
-        run: terraform apply -input=false -auto-approve tfplan
+        run: |
+          terraform apply \
+            -input=false \
+            -auto-approve \
+            tfplan
 
       # =================================================
       # UPDATE TERRAFORM.TFVARS IN MAIN BRANCH
@@ -135,14 +152,16 @@ jobs:
         env:
           K8S_VERSION: ${{ inputs.kubernetes_version }}
         run: |
-          # Sync with latest main branch
+          # Get latest main branch
           git fetch origin main
+
+          # Switch to latest main
           git checkout -B main origin/main
 
           # Update Kubernetes version
           sed -i "s/^kubernetes_version[[:space:]]*=.*/kubernetes_version = \"$K8S_VERSION\"/" terraform.tfvars
 
-          # Check that the version was updated
+          # Verify updated value
           grep '^kubernetes_version' terraform.tfvars
 
       # =================================================
