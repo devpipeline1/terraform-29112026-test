@@ -10,11 +10,11 @@ variable "cluster_name" {
   default     = "application-eks"
 }
 
-variable "kubernetes_version" {
-  description = "Kubernetes version"
-  type        = string
-  default     = "1.34"
-}
+#variable "kubernetes_version" {
+#  description = "Kubernetes version"
+#  type        = string
+#  default     = "1.34"
+#}
 
 variable "vpc_cidr" {
   description = "Application VPC CIDR"
