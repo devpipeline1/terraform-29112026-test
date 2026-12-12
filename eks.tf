@@ -47,7 +47,7 @@ resource "aws_eks_node_group" "application" {
     max_size     = var.node_max_size
   }
 }
-  resource "aws_eks_node_group" "application1" {
+resource "aws_eks_node_group" "application1" {
   cluster_name    = aws_eks_cluster.application.name
   node_group_name = "application-workers"
   node_role_arn   = aws_iam_role.eks_nodes.arn
