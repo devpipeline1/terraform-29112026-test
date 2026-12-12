@@ -114,15 +114,24 @@ jobs:
             -var="kubernetes_version=${{ inputs.kubernetes_version }}"
 
       - name: Update terraform.tfvars
+        env:
+          K8S_VERSION: ${{ inputs.kubernetes_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Update local main with latest remote changes
+          git fetch origin main
+          git checkout -B main origin/main
         run: |
           sed -i 's/^kubernetes_version[[:space:]]*=.*/kubernetes_version = "${{ inputs.kubernetes_version }}"/' terraform.tfvars
 
       - name: Commit and Push Updated Version
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "devpipeline@users.noreply.github.com"
-
           git add terraform.tfvars
-          git commit -m "Update EKS Kubernetes version to ${{ inputs.kubernetes_version }}" || echo "No changes to commit"
-
-          git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update EKS Kubernetes version to $K8S_VERSION"
+            git push origin main
+          fi
