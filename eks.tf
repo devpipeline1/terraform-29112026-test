@@ -6,7 +6,7 @@
 resource "aws_eks_cluster" "application" {
   name     = var.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn
-  version  = var.kubernetes_version
+  version  = "1.37"
 
   vpc_config {
     subnet_ids = aws_subnet.private[*].id
